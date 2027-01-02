@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — NutriChef</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        NutriChef<span class="brand-dot">.</span>
+      </a>
+      <div class="nav-actions">
+        <a href="/" class="btn btn-outline btn-sm">Back to Home</a>
+        <a href="/login.html" class="btn btn-primary btn-sm">Log In</a>
+      </div>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main class="container" style="padding:1rem 1.25rem 3rem;">
+    <div class="auth-wrapper">
+      <div class="auth-visual">
+        <img src="/assets/images/meal-showcase.jpg" alt="Balanced healthy Indian meals" />
+        <div class="auth-visual-content">
+          <span class="badge badge-sage">Personalized From Day 1</span>
+          <h2>Start eating smarter with NutriChef.</h2>
+          <p>We use your age, gender, height, and weight with the Mifflin-St Jeor equation to calculate your exact daily calorie, protein, carb, fat, and fiber targets.</p>
+        </div>
+        <div class="auth-visual-content" style="font-size:0.88rem; opacity:0.9;">
+          ✓ 210+ unique recipes &nbsp;•&nbsp; ✓ Private SQLite profile &nbsp;•&nbsp; ✓ Zero guesswork
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <h1>Create your account</h1>
+        <p class="auth-subtitle">Complete your profile to unlock personalized nutrition and meal plans.</p>
+        <div id="signup-alert"></div>
+
+        <form id="signup-form" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="first_name">First Name *</label>
+              <input class="input" type="text" id="first_name" placeholder="Riya" required />
+            </div>
+
+            <div class="form-group">
+              <label for="last_name">Last Name *</label>
+              <input class="input" type="text" id="last_name" placeholder="Patel" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="email">Email Address *</label>
+              <input class="input" type="email" id="email" placeholder="riya@example.com" autocomplete="email" required />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password *</label>
+              <input class="input" type="password" id="password" placeholder="Min. 6 characters" autocomplete="new-password" required />
+            </div>
+
+            <div class="form-group">
+              <label for="confirm_password">Confirm Password *</label>
+              <input class="input" type="password" id="confirm_password" placeholder="Repeat password" autocomplete="new-password" required />
+            </div>
+
+            <div class="form-group">
+              <label for="date_of_birth">Date of Birth *</label>
+              <input class="input" type="date" id="date_of_birth" required />
+            </div>
+
+            <div class="form-group">
+              <label for="gender">Gender *</label>
+              <select class="input" id="gender" required>
+                <option value="">Select gender</option>
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="height_cm">Height (cm) *</label>
+              <input class="input" type="number" id="height_cm" min="50" max="260" step="0.1" placeholder="165" required />
+            </div>
+
+            <div class="form-group">
+              <label for="weight_kg">Weight (kg) *</label>
+              <input class="input" type="number" id="weight_kg" min="20" max="350" step="0.1" placeholder="60" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="dietary_preference">Dietary Preference</label>
+              <select class="input" id="dietary_preference">
+                <option value="any">No Restriction (All Recipes)</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="eggetarian">Eggetarian</option>
+                <option value="non-vegetarian">Non-Vegetarian</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:1.35rem;" id="signup-submit-btn">
+            Create NutriChef Account
+          </button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account? <a href="/login.html">Log in here</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

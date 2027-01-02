@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NutriChef</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Authenticated Navigation -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/home.html" class="brand">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        NutriChef<span class="brand-dot">.</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/home.html" class="active">Dashboard</a></li>
+        <li><a href="/saved-recipes.html">Saved Recipes <span id="nav-saved-count" class="badge badge-sage" style="margin-left:0.25rem;">0</span></a></li>
+        <li><a href="/account.html">Account</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/account.html" class="btn btn-outline btn-sm">My Account</a>
+        <button type="button" class="btn btn-dark btn-sm" id="logout-btn">Log Out</button>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main class="container dashboard-main">
+    <!-- B. Welcome Section -->
+    <section class="welcome-banner">
+      <div>
+        <h1 id="welcome-title">Welcome back!</h1>
+        <p id="welcome-greeting">Loading your personalized meal guidance...</p>
+      </div>
+      <div class="welcome-meta">
+        <span class="welcome-pill" id="meal-period-pill">Meal Period</span>
+        <span class="welcome-pill" id="current-date-pill">Today</span>
+      </div>
+    </section>
+
+    <!-- D. Previous Meal Input Section (shown only when required by daily logic) -->
+    <section class="card previous-meal-card hidden" id="previous-meal-section">
+      <div class="card-header" style="margin-bottom:0.8rem;">
+        <div>
+          <span class="badge badge-orange" style="margin-bottom:0.45rem;">Daily Catch-Up</span>
+          <h2 class="card-title">Tell us what you already ate today</h2>
+          <p class="card-subtitle">NutriChef calculates your consumed nutrients first so your upcoming recommendations balance the rest of your day.</p>
+        </div>
+      </div>
+      <div id="previous-meal-forms" style="display:flex; flex-direction:column; gap:1rem;"></div>
+    </section>
+
+    <!-- C. Daily Nutrition Dashboard -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Daily Nutrition Dashboard</h2>
+          <p class="card-subtitle" id="targets-subtitle">Calculated from your profile using the Mifflin-St Jeor equation.</p>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="quick-log-btn">+ Log Custom Meal / Snack</button>
+      </div>
+
+      <div class="nutrition-grid" id="nutrition-bars-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="exceeded-banner" class="alert alert-warning hidden" style="margin-top:1rem; margin-bottom:0;"></div>
+    </section>
+
+    <!-- E. Ingredient Upload & F. Meal Recommendation -->
+    <div class="dashboard-grid">
+      <!-- E. Ingredient Image Upload -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ingredient Scanner</h2>
+            <p class="card-subtitle">Upload a photo of ingredients you have at home (JPG, JPEG, PNG, WEBP • max 8 MB).</p>
+          </div>
+          <span class="badge" id="ai-status-badge">Checking AI...</span>
+        </div>
+
+        <div id="ai-notice"></div>
+
+        <input type="file" id="ingredient-file-input" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" />
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload ingredient photo">
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div style="font-weight:700; color:var(--green-dark); margin-bottom:0.2rem;">Drop your ingredient photo here or click to browse</div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">Supports JPG, JPEG, PNG, WEBP up to 8 MB</div>
+        </div>
+
+        <div class="upload-preview hidden" id="upload-preview">
+          <img id="preview-img" src="" alt="Ingredient preview" />
+          <button type="button" class="upload-preview-remove" id="remove-preview-btn" aria-label="Remove image">&times;</button>
+        </div>
+
+        <div style="display:flex; gap:0.65rem; margin-top:1rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-dark" id="analyze-btn" disabled>Analyze Ingredients</button>
+          <span id="analyze-loading" class="hidden" style="display:inline-flex; align-items:center; gap:0.45rem; color:var(--green-dark); font-size:0.9rem; font-weight:600;">
+            <span class="spinner spinner-dark"></span> Scanning with Gemini Vision...
+          </span>
+        </div>
+
+        <div style="margin-top:1.35rem; padding-top:1.1rem; border-top:1px solid var(--border-soft);">
+          <label for="manual-ingredient-input">Detected / Available Ingredients</label>
+          <p class="form-hint">Remove any wrong items or type ingredients manually (comma-separated allowed).</p>
+          <div class="chips-wrap" id="ingredients-chips"></div>
+          <div class="inline-add-row">
+            <input type="text" class="input" id="manual-ingredient-input" placeholder="e.g., tomato, onion, spinach, paneer" />
+            <button type="button" class="btn btn-outline" id="add-ingredient-btn">Add</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="suggest-meal-btn" style="margin-top:1rem;">
+            Suggest My Meal
+          </button>
+        </div>
+      </section>
+
+      <!-- F. Meal Recommendation Section -->
+      <section class="card" id="recommendation-card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-sage" id="rec-slot-badge">Current Recommendation</span>
+            <h2 class="card-title" id="rec-heading" style="margin-top:0.35rem;">Your Personalized Meal</h2>
+          </div>
+          <span class="badge badge-orange hidden" id="rec-match-badge">Match</span>
+        </div>
+
+        <div id="recommendation-content">
+          <div class="empty-state">
+            <p style="font-size:2rem; margin-bottom:0.4rem;">🍲</p>
+            <h3>Ready to plan your day?</h3>
+            <p style="margin-bottom:1.1rem;">Upload an ingredient photo, add what you have in your kitchen, or click below to generate today's balanced meal plan.</p>
+            <button type="button" class="btn btn-primary" id="generate-starter-plan-btn">Generate Today's Plan</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Meal Plate Photo Nutrition Counter -->
+    <section class="card plate-scanner-card" id="plate-scanner-section">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-orange" style="margin-bottom:0.4rem;">AI Calorie &amp; Macro Counter</span>
+          <h2 class="card-title">Scan Your Meal Plate</h2>
+          <p class="card-subtitle">Take a photo of your prepared meal plate or upload one — NutriChef estimates calories, protein, carbs, fat, fiber, and key micronutrients.</p>
+        </div>
+        <span class="badge" id="plate-ai-badge">AI Ready</span>
+      </div>
+
+      <div class="plate-scanner-grid">
+        <div>
+          <input type="file" id="plate-file-input" accept="image/jpeg,image/jpg,image/png,image/webp" class="hidden" />
+          <input type="file" id="plate-camera-input" accept="image/*" capture="environment" class="hidden" />
+
+          <div class="dropzone" id="plate-dropzone" tabindex="0" role="button" aria-label="Upload meal plate photo">
+            <div class="dropzone-icon" style="background:var(--accent-orange-soft); color:#B45309;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="5"></circle>
+                <path d="M12 3v2M12 19v2M3 12h2M19 12h2"></path>
+              </svg>
+            </div>
+            <div style="font-weight:700; color:var(--green-dark); margin-bottom:0.2rem;">Drop your meal plate photo here or click to upload</div>
+            <div style="font-size:0.84rem; color:var(--text-muted);">Supports JPG, JPEG, PNG, WEBP up to 8 MB</div>
+          </div>
+
+          <div class="upload-preview hidden" id="plate-preview">
+            <img id="plate-preview-img" src="" alt="Meal plate preview" />
+            <button type="button" class="upload-preview-remove" id="remove-plate-preview-btn" aria-label="Remove meal plate image">&times;</button>
+          </div>
+
+          <div class="plate-action-row">
+            <button type="button" class="btn btn-outline" id="open-plate-camera-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              Take Photo
+            </button>
+            <button type="button" class="btn btn-primary" id="analyze-plate-btn" disabled>Analyze Meal Nutrition</button>
+            <span id="plate-loading" class="hidden" style="display:inline-flex; align-items:center; gap:0.45rem; color:var(--green-dark); font-size:0.9rem; font-weight:600;">
+              <span class="spinner spinner-dark"></span> Estimating nutrients...
+            </span>
+          </div>
+
+          <div id="plate-notice" style="margin-top:0.85rem;"></div>
+        </div>
+
+        <div class="plate-results-box" id="plate-results-box">
+          <div class="empty-state" style="padding:1.8rem 1rem;">
+            <p style="font-size:2.1rem; margin-bottom:0.4rem;">🍽️</p>
+            <h3>Plate breakdown will appear here</h3>
+            <p>Upload or snap a clear top-down photo of your meal to calculate calories, carbs, protein, fat, fiber, iron, calcium, vitamin C, potassium, sodium, and sugar.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- G. Today's Meal Plan -->
+    <section style="margin-top:2rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">
+        <div>
+          <h2 style="font-size:1.55rem;">Today's Meal Plan</h2>
+          <p style="color:var(--text-muted); font-size:0.93rem;">Your daily breakfast, lunch, and dinner plan stays consistent across repeat logins today.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="refresh-plan-btn">Refresh Current Slot</button>
+      </div>
+
+      <div class="meal-plan-grid" id="meal-plan-grid">
+        <!-- Breakfast, Lunch, Dinner cards rendered here -->
+      </div>
+    </section>
+
+    <!-- H. Voice Assistant Section -->
+    <section class="card voice-card" style="margin-top:2rem;">
+      <button type="button" class="mic-btn" id="voice-mic-btn" aria-label="Activate voice assistant">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+      <div style="flex:1;">
+        <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <h3 style="font-size:1.28rem;">NutriChef Voice Assistant</h3>
+          <span class="badge badge-neutral" id="voice-status-badge">Tap mic to speak</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.92rem; margin-top:0.2rem;" id="voice-reply-text">
+          Never activates automatically. Click the microphone button when you're ready to ask about today's meals or nutrition.
+        </p>
+        <div class="voice-suggestions">
+          <button type="button" class="voice-prompt-chip" data-q="What is my breakfast recommendation?">Breakfast recommendation?</button>
+          <button type="button" class="voice-prompt-chip" data-q="How many calories have I consumed?">Calories consumed?</button>
+          <button type="button" class="voice-prompt-chip" data-q="How much protein do I need?">Protein needed?</button>
+          <button type="button" class="voice-prompt-chip" data-q="What is my lunch recommendation?">Lunch recommendation?</button>
+          <button type="button" class="voice-prompt-chip" data-q="What should I eat for dinner?">Dinner recommendation?</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today's Logged Meals History -->
+    <section class="card" style="margin-top:1.5rem;">
+      <div class="card-header" style="margin-bottom:0.85rem;">
+        <div>
+          <h2 class="card-title">Today's Logged Meals</h2>
+          <p class="card-subtitle">All recorded breakfast, lunch, dinner, and snack entries for today.</p>
+        </div>
+      </div>
+      <div id="today-meals-list" class="meal-history-list"></div>
+    </section>
+  </main>
+
+  <!-- Custom Meal / Snack Modal -->
+  <div class="modal-backdrop hidden" id="custom-meal-modal">
+    <div class="modal-box" style="max-width:520px;">
+      <button type="button" class="modal-close" id="close-custom-modal" aria-label="Close">&times;</button>
+      <h2 style="font-size:1.55rem; margin-bottom:0.25rem;">Log a Meal or Snack</h2>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:1.1rem;">Enter a meal description (e.g., "2 idli and sambar") and NutriChef estimates its nutrients automatically.</p>
+      <div id="custom-meal-alert"></div>
+      <form id="custom-meal-form">
+        <div class="form-group" style="margin-bottom:0.9rem;">
+          <label for="custom-meal-type">Meal Type</label>
+          <select class="input" id="custom-meal-type">
+            <option value="snack">Healthy Snack</option>
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0.9rem;">
+          <label for="custom-meal-desc">What did you eat? *</label>
+          <input class="input" type="text" id="custom-meal-desc" placeholder="e.g., 1 bowl vegetable poha and 1 cup tea" required />
+        </div>
+        <div class="form-grid" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label for="custom-cal">Calories (optional)</label>
+            <input class="input" type="number" id="custom-cal" min="0" placeholder="Auto-estimate" />
+          </div>
+          <div class="form-group">
+            <label for="custom-pro">Protein g (optional)</label>
+            <input class="input" type="number" id="custom-pro" min="0" step="0.1" placeholder="Auto" />
+          </div>
+          <div class="form-group">
+            <label for="custom-carb">Carbs g (optional)</label>
+            <input class="input" type="number" id="custom-carb" min="0" step="0.1" placeholder="Auto" />
+          </div>
+          <div class="form-group">
+            <label for="custom-fat">Fat g (optional)</label>
+            <input class="input" type="number" id="custom-fat" min="0" step="0.1" placeholder="Auto" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Meal Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Camera Capture Modal for Meal Plate -->
+  <div class="modal-backdrop hidden" id="camera-modal">
+    <div class="modal-box" style="max-width:560px;">
+      <button type="button" class="modal-close" id="close-camera-modal" aria-label="Close camera">&times;</button>
+      <h2 style="font-size:1.5rem; margin-bottom:0.2rem;">Take a Meal Plate Photo</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem;">Position your meal plate in bright light and tap Capture Photo.</p>
+      <div class="camera-video-wrap">
+        <video id="camera-video" autoplay playsinline muted></video>
+      </div>
+      <canvas id="camera-canvas" class="hidden"></canvas>
+      <div style="display:flex; gap:0.7rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="capture-photo-btn">Capture Photo</button>
+        <button type="button" class="btn btn-outline" id="cancel-camera-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

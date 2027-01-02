@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Recipes — NutriChef</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/home.html" class="brand">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        NutriChef<span class="brand-dot">.</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/home.html">Dashboard</a></li>
+        <li><a href="/saved-recipes.html" class="active">Saved Recipes</a></li>
+        <li><a href="/account.html">Account</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/account.html" class="btn btn-outline btn-sm">My Account</a>
+        <button type="button" class="btn btn-dark btn-sm" id="logout-btn">Log Out</button>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main class="container dashboard-main">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+      <div>
+        <span class="badge badge-sage" style="margin-bottom:0.45rem;">Your Personal Cookbook</span>
+        <h1 style="font-size:2.1rem;">Recipes &amp; Saved Collection</h1>
+        <p style="color:var(--text-muted);">Saved recipes persist in your SQLite account across logouts and devices.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-saved" role="tab">Saved Recipes (<span id="saved-count-label">0</span>)</button>
+        <button type="button" class="tab-btn" id="tab-explore" role="tab">Explore All (<span id="total-count-label">210</span>)</button>
+      </div>
+    </div>
+
+    <!-- Saved Recipes Panel -->
+    <section id="panel-saved">
+      <div class="recipes-grid" id="saved-recipes-grid"></div>
+    </section>
+
+    <!-- Explore All Recipes Panel -->
+    <section id="panel-explore" class="hidden">
+      <div class="filter-bar">
+        <input type="text" class="input" id="explore-search" placeholder="Search by recipe name or ingredient (e.g., paneer, oats, chicken)..." style="flex:1; min-width:220px;" />
+        <select class="input" id="explore-category" style="width:auto; min-width:160px;">
+          <option value="">All Categories</option>
+          <option value="breakfast">Breakfast</option>
+          <option value="lunch">Lunch</option>
+          <option value="dinner">Dinner</option>
+          <option value="snack">Healthy Snacks</option>
+        </select>
+        <select class="input" id="explore-diet" style="width:auto; min-width:160px;">
+          <option value="">All Diets</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="vegan">Vegan</option>
+          <option value="eggetarian">Eggetarian</option>
+          <option value="non-vegetarian">Non-Vegetarian</option>
+        </select>
+      </div>
+      <div class="recipes-grid" id="explore-recipes-grid"></div>
+    </section>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/saved-recipes.js"></script>
+</body>
+</html>
